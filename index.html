@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="ap-tool-slug" content="eisenhower-matrix">
+<title>Eisenhower Matrix — Free Task Prioritization Tool | Atomic Productivity</title>
+<meta name="description" content="Prioritize tasks with the Eisenhower Matrix. Drag and drop into Do First, Schedule, Delegate, or Eliminate quadrants. Free, no signup, no paywall.">
+<meta property="og:title" content="Eisenhower Matrix — Free Task Prioritization Tool">
+<meta property="og:description" content="Organize your tasks by urgency and importance. A clean, free 4-quadrant prioritization tool that saves to your browser.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://atomicproductivity.com/tools/eisenhower-matrix/">
+<link rel="canonical" href="https://atomicproductivity.com/tools/eisenhower-matrix/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,500;1,9..144,600&display=swap" rel="stylesheet">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-6P6KV6CRG2"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-6P6KV6CRG2')</script>
+<script defer data-domain="atomicproductivity.com" src="https://plausible.io/js/script.js"></script>
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+ font-family:'DM Sans',-apple-system,BlinkMacSystemFont,sans-serif;
+ background:#FFFEFB;color:#34322D;line-height:1.6;
+ -webkit-font-smoothing:antialiased;min-height:100vh;
+ display:flex;flex-direction:column
+}
+h1,h2,h3{font-family:'Fraunces',Georgia,serif;color:#17151F}
+
+/* NAV */
+.nav{position:fixed;top:0;left:0;right:0;z-index:1000;background:rgba(255,254,251,0.88);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid rgba(118,87,246,0.1);padding:0 24px;height:56px;display:flex;align-items:center;justify-content:space-between}
+.nav-brand{font-size:.9rem;font-weight:700;color:#17151F;display:flex;align-items:center;gap:8px;text-decoration:none}
+.nav-dot{width:8px;height:8px;background:#7657F6;border-radius:50%}
+.nav-brand span{color:#7657F6}
+.nav-links{display:flex;align-items:center;gap:20px;list-style:none}
+.nav-links a{color:#858481;font-size:.8rem;font-weight:500;text-decoration:none;transition:color .2s}
+.nav-links a:hover{color:#7657F6}
+.nav-btn{background:linear-gradient(135deg,#7657F6,#5B42D4);color:#fff!important;padding:8px 16px;border-radius:10px;font-size:.8rem!important;font-weight:600!important;transition:all .2s}
+.nav-btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(118,87,246,.3)}
+
+/* HERO */
+.hero{text-align:center;padding:100px 24px 40px;background:linear-gradient(135deg,rgba(118,87,246,0.04) 0%,rgba(217,70,239,0.02) 100%)}
+.hero h1{font-size:clamp(1.8rem,5vw,2.6rem);margin-bottom:12px;letter-spacing:-0.01em}
+.hero h1 em{font-style:italic;background:linear-gradient(135deg,#7657F6,#5B42D4);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero p{font-size:.9rem;color:#858481;max-width:500px;margin:0 auto 8px;line-height:1.5}
+
+/* AXIS LABELS */
+.axis-labels{display:flex;justify-content:center;gap:80px;max-width:900px;margin:12px auto 0;font-size:.75rem;font-weight:600;color:#7657F6;text-transform:uppercase;letter-spacing:1px;flex-wrap:wrap}
+@media(max-width:768px){.axis-labels{gap:40px;font-size:.7rem}}
+
+/* MATRIX */
+.matrix-container{max-width:1100px;margin:0 auto;padding:24px}
+.matrix{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:768px){.matrix{grid-template-columns:1fr}}
+
+.quadrant{
+ background:#fff;border:1px solid rgba(118,87,246,0.1);
+ border-radius:14px;padding:20px;min-height:220px;
+ display:flex;flex-direction:column;
+ box-shadow:0 2px 8px rgba(0,0,0,0.04);
+ transition:all .2s
+}
+.quadrant.drag-over{border-color:#7657F6;box-shadow:0 0 0 4px rgba(118,87,246,0.1);background:rgba(118,87,246,0.02)}
+.q-header{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.q-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.q-dot.red{background:#EF4444}
+.q-dot.blue{background:#3B82F6}
+.q-dot.amber{background:#F59E0B}
+.q-dot.gray{background:#9CA3AF}
+.q-title{font-family:'Fraunces',Georgia,serif;font-size:1rem;font-weight:700;color:#17151F}
+.q-subtitle{font-size:.7rem;color:#858481;margin-left:auto}
+.q-count{font-size:.7rem;color:#858481;background:rgba(118,87,246,0.08);padding:2px 8px;border-radius:10px;font-weight:600}
+.q-tasks{flex:1;min-height:60px;display:flex;flex-direction:column;gap:8px}
+.q-empty{font-size:.75rem;color:#C4C0D4;text-align:center;padding:16px;font-style:italic}
+
+/* TASK CARD */
+.task{
+ background:#F9F8FE;border:1px solid rgba(118,87,246,0.08);
+ border-radius:10px;padding:10px 12px;display:flex;align-items:center;gap:10px;
+ cursor:grab;transition:all .2s;position:relative
+}
+.task:active{cursor:grabbing;opacity:0.7}
+.task:hover{border-color:rgba(118,87,246,0.25);box-shadow:0 2px 8px rgba(0,0,0,0.06)}
+.task.dragging{opacity:0.4;transform:scale(0.95)}
+.task-text{font-size:.85rem;color:#34322D;flex:1;word-break:break-word}
+.task-check{width:18px;height:18px;border-radius:50%;border:2px solid rgba(118,87,246,0.3);flex-shrink:0;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.task-check:hover{border-color:#7657F6;background:rgba(118,87,246,0.05)}
+.task-check.done{background:#10B981;border-color:#10B981}
+.task-check.done::after{content:'✓';color:#fff;font-size:10px;font-weight:700}
+.task.done-task .task-text{text-decoration:line-through;color:#C4C0D4}
+.task-delete{width:22px;height:22px;border-radius:50%;border:none;background:transparent;color:#C4C0D4;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;transition:all .2s;flex-shrink:0}
+.task-delete:hover{background:rgba(239,68,68,0.08);color:#EF4444}
+
+/* INPUT */
+.input-row{max-width:1100px;margin:0 auto 24px;padding:0 24px;display:flex;gap:10px}
+.input-row input{
+ flex:1;background:#fff;border:1px solid rgba(118,87,246,0.2);
+ padding:12px 16px;border-radius:12px;font-size:.9rem;font-family:'DM Sans',sans-serif;
+ color:#17151F;outline:none;transition:all .2s
+}
+.input-row input::placeholder{color:#C4C0D4}
+.input-row input:focus{border-color:#7657F6;box-shadow:0 0 0 4px rgba(118,87,246,0.08)}
+.input-row select{
+ background:#fff;border:1px solid rgba(118,87,246,0.2);
+ padding:12px;border-radius:12px;font-size:.85rem;font-family:'DM Sans',sans-serif;
+ color:#17151F;outline:none;cursor:pointer;transition:all .2s
+}
+.input-row select:focus{border-color:#7657F6;box-shadow:0 0 0 4px rgba(118,87,246,0.08)}
+.btn-add{background:linear-gradient(135deg,#7657F6,#5B42D4);color:#fff;border:none;padding:12px 24px;border-radius:12px;font-size:.85rem;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer;transition:all .2s;white-space:nowrap}
+.btn-add:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(118,87,246,.3)}
+
+/* ACTIONS */
+.actions{max-width:1100px;margin:0 auto;padding:0 24px 24px;display:flex;gap:10px;flex-wrap:wrap}
+.btn-action{background:#fff;border:1px solid rgba(118,87,246,0.15);color:#7657F6;padding:8px 16px;border-radius:10px;font-size:.8rem;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer;transition:all .2s}
+.btn-action:hover{background:rgba(118,87,246,0.04);border-color:#7657F6}
+.btn-action.danger{color:#EF4444;border-color:rgba(239,68,68,0.2)}
+.btn-action.danger:hover{background:rgba(239,68,68,0.04);border-color:#EF4444}
+
+/* PRO CTA */
+.cta-section{padding:60px 24px;text-align:center;background:linear-gradient(135deg,rgba(118,87,246,0.04) 0%,rgba(217,70,239,0.02) 100%);margin-top:40px}
+.cta-card{background:#fff;border:1px solid rgba(118,87,246,0.1);border-radius:18px;padding:40px 32px;max-width:600px;margin:0 auto;box-shadow:0 4px 16px rgba(118,87,246,.06)}
+.cta-card h2{font-size:clamp(1.4rem,3vw,1.8rem);margin-bottom:8px}
+.cta-card p{color:#858481;font-size:.9rem;margin-bottom:20px;line-height:1.6}
+.cta-card .btn{display:inline-flex;align-items:center;gap:8px;padding:14px 28px;border-radius:12px;font-size:.9rem;font-weight:600;font-family:'DM Sans',sans-serif;text-decoration:none;background:linear-gradient(135deg,#7657F6,#5B42D4);color:#fff;box-shadow:0 4px 16px rgba(118,87,246,.2);transition:all .2s}
+.cta-card .btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(118,87,246,.4)}
+.pricing-note{font-size:.75rem;color:#858481;margin-top:12px}
+
+/* FOOTER */
+footer{text-align:center;padding:40px 24px;border-top:1px solid rgba(118,87,246,0.1);background:#FFFEFB;margin-top:auto}
+footer p{color:#858481;font-size:.8rem;margin-bottom:8px}
+footer .links{display:flex;justify-content:center;gap:20px;flex-wrap:wrap}
+footer .links a{color:#858481;font-size:.8rem;text-decoration:none;transition:color .2s}
+footer .links a:hover{color:#7657F6}
+
+@media(max-width:768px){
+ .nav{padding:0 12px;height:48px}
+ .nav-brand{font-size:.75rem;gap:6px}
+ .nav-dot{width:6px;height:6px}
+ .nav-links{gap:8px}
+ .nav-links a{font-size:.65rem;font-weight:600}
+ .nav-btn{padding:6px 10px;font-size:.65rem!important}
+ .hero{padding:80px 16px 24px}
+ .hero h1{font-size:1.6rem}
+ .hero p{font-size:.8rem}
+ .matrix-container{padding:8px}
+ .matrix{gap:8px}
+ .quadrant{padding:12px;min-height:160px}
+ .q-title{font-size:.9rem}
+ .input-row{padding:0 8px;flex-wrap:wrap}
+ .input-row input,.input-row select{flex:1 1 100%}
+ .actions{padding:0 8px 16px}
+ .cta-card{padding:28px 20px}
+}
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "What is the Eisenhower Matrix?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The Eisenhower Matrix — also called the Urgent-Important Matrix — is a prioritization framework that sorts tasks into four quadrants by urgency and importance: Do First (urgent and important), Schedule (important but not urgent), Delegate (urgent but not important), and Eliminate (neither urgent nor important)."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How do I use this Eisenhower Matrix tool?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Type a task into the input, pick a quadrant from the dropdown, and press Add. You can also drag tasks between quadrants to reprioritize as your day changes. Check tasks off as you complete them, or use Clear Completed to tidy up."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What's the difference between Do First and Schedule?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Do First is for tasks that are both urgent and important — deadlines, crises, and things with immediate consequences. Schedule is for important but not urgent work — planning, learning, and relationship-building — the tasks that prevent future fires but can be done later today or this week."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What does Delegate mean if I work alone?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Delegating isn't only handing work to a colleague. For solo workers it means automate it, outsource it, or ask for help — anything that gets an urgent-but-not-important task off your plate without your direct effort."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is my data saved, and do I need an account?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No account is needed. Your tasks are saved in your browser's local storage, so they persist between visits on the same device. Nothing is sent to a server."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How does the Eisenhower Matrix help with ADHD and overwhelm?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "When everything feels urgent, ADHD brains freeze. The matrix forces a quick decision — urgent versus not, important versus not — which reduces decision fatigue and turns an overwhelming list into four small, manageable piles you can act on one quadrant at a time."
+      }
+    }
+  ]
+}
+</script>
+<meta property="og:image" content="https://atomicproductivity.com/og/eisenhower-matrix.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Eisenhower Matrix — Atomic Productivity">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Eisenhower Matrix — Free Task Prioritization Tool">
+<meta name="twitter:description" content="Organize your tasks by urgency and importance. A clean, free 4-quadrant prioritization tool that saves to your browser.">
+<meta name="twitter:image" content="https://atomicproductivity.com/og/eisenhower-matrix.jpg">
+</head>
+<body data-promo="tool">
+
+<nav class="nav">
+ <a href="/" class="nav-brand"><div class="nav-dot"></div>Atomic <span>Productivity</span></a>
+ <ul class="nav-links">
+  <li><a href="/tools/">Tools</a></li>
+  <li><a href="/#pro">Pro</a></li>
+  <li><a href="/#bundle" class="nav-btn">Try Pro</a></li>
+ </ul>
+</nav>
+
+<section class="hero">
+ <h1>Eisenhower <em>Matrix</em></h1>
+ <p>Sort your tasks by urgency and importance. Drag to reprioritize. All saved in your browser — no signup, no paywall.</p>
+</section>
+
+<div class="axis-labels">
+ <span>← Urgent →</span>
+ <span>← Not Urgent →</span>
+</div>
+
+<div class="input-row">
+ <input type="text" id="taskInput" placeholder="Add a task (e.g. Reply to client email)…" maxlength="200">
+ <select id="quadrantSelect">
+  <option value="do-first">Do First</option>
+  <option value="schedule">Schedule</option>
+  <option value="delegate">Delegate</option>
+  <option value="eliminate">Eliminate</option>
+ </select>
+ <button class="btn-add" onclick="addTask()">+ Add</button>
+</div>
+
+<div class="actions">
+ <button class="btn-action" onclick="clearDone()">Clear Completed</button>
+ <button class="btn-action danger" onclick="resetAll()">Reset All</button>
+</div>
+
+<div class="matrix-container">
+<div class="matrix">
+ <div class="quadrant" data-quadrant="do-first" ondrop="drop(event)" ondragover="allowDrop(event)" ondragleave="leaveDrop(event)">
+  <div class="q-header">
+   <div class="q-dot red"></div>
+   <div class="q-title">Do First</div>
+   <div class="q-subtitle">Urgent & Important</div>
+   <div class="q-count" id="count-do-first">0</div>
+  </div>
+  <div class="q-tasks" id="tasks-do-first"><div class="q-empty">Drag tasks here</div></div>
+ </div>
+ <div class="quadrant" data-quadrant="schedule" ondrop="drop(event)" ondragover="allowDrop(event)" ondragleave="leaveDrop(event)">
+  <div class="q-header">
+   <div class="q-dot blue"></div>
+   <div class="q-title">Schedule</div>
+   <div class="q-subtitle">Important, Not Urgent</div>
+   <div class="q-count" id="count-schedule">0</div>
+  </div>
+  <div class="q-tasks" id="tasks-schedule"><div class="q-empty">Drag tasks here</div></div>
+ </div>
+ <div class="quadrant" data-quadrant="delegate" ondrop="drop(event)" ondragover="allowDrop(event)" ondragleave="leaveDrop(event)">
+  <div class="q-header">
+   <div class="q-dot amber"></div>
+   <div class="q-title">Delegate</div>
+   <div class="q-subtitle">Urgent, Not Important</div>
+   <div class="q-count" id="count-delegate">0</div>
+  </div>
+  <div class="q-tasks" id="tasks-delegate"><div class="q-empty">Drag tasks here</div></div>
+ </div>
+ <div class="quadrant" data-quadrant="eliminate" ondrop="drop(event)" ondragover="allowDrop(event)" ondragleave="leaveDrop(event)">
+  <div class="q-header">
+   <div class="q-dot gray"></div>
+   <div class="q-title">Eliminate</div>
+   <div class="q-subtitle">Not Urgent, Not Important</div>
+   <div class="q-count" id="count-eliminate">0</div>
+  </div>
+  <div class="q-tasks" id="tasks-eliminate"><div class="q-empty">Drag tasks here</div></div>
+ </div>
+</div>
+</div>
+
+<section class="cta-section" id="pro">
+ <div class="cta-card">
+  <h2>Want Unlimited Projects?</h2>
+  <p>This Eisenhower Matrix is free forever. But if you need multiple boards, advanced analytics, and the full Atomic Productivity system, unlock Pro.</p>
+  <a href="/#bundle" class="btn">Get Pro — From $3/mo</a>
+  <p class="pricing-note">$3/mo · $30/yr · $79 lifetime. Cancel anytime.</p>
+ </div>
+</section>
+
+<section style="max-width:720px;margin:0 auto;padding:24px 24px 8px">
+  <h2 style="font-family:'Fraunces',Georgia,serif;font-size:1.4rem;font-weight:700;color:#17151F;margin-bottom:16px">Frequently Asked Questions</h2>
+  <div style="background:#fff;border:1px solid rgba(118,87,246,0.1);border-radius:14px;padding:18px 22px;margin-bottom:12px">
+    <h3 style="font-size:.9rem;font-weight:700;color:#17151F;margin-bottom:6px">What is the Eisenhower Matrix?</h3>
+    <p style="font-size:.85rem;color:#34322D;line-height:1.65;margin:0">The Eisenhower Matrix — also called the Urgent-Important Matrix — is a prioritization framework that sorts tasks into four quadrants by urgency and importance: Do First (urgent and important), Schedule (important but not urgent), Delegate (urgent but not important), and Eliminate (neither urgent nor important).</p>
+  </div>
+  <div style="background:#fff;border:1px solid rgba(118,87,246,0.1);border-radius:14px;padding:18px 22px;margin-bottom:12px">
+    <h3 style="font-size:.9rem;font-weight:700;color:#17151F;margin-bottom:6px">How do I use this Eisenhower Matrix tool?</h3>
+    <p style="font-size:.85rem;color:#34322D;line-height:1.65;margin:0">Type a task into the input, pick a quadrant from the dropdown, and press Add. You can also drag tasks between quadrants to reprioritize as your day changes. Check tasks off as you complete them, or use Clear Completed to tidy up.</p>
+  </div>
+  <div style="background:#fff;border:1px solid rgba(118,87,246,0.1);border-radius:14px;padding:18px 22px;margin-bottom:12px">
+    <h3 style="font-size:.9rem;font-weight:700;color:#17151F;margin-bottom:6px">What's the difference between Do First and Schedule?</h3>
+    <p style="font-size:.85rem;color:#34322D;line-height:1.65;margin:0">Do First is for tasks that are both urgent and important — deadlines, crises, and things with immediate consequences. Schedule is for important but not urgent work — planning, learning, and relationship-building — the tasks that prevent future fires but can be done later today or this week.</p>
+  </div>
+  <div style="background:#fff;border:1px solid rgba(118,87,246,0.1);border-radius:14px;padding:18px 22px;margin-bottom:12px">
+    <h3 style="font-size:.9rem;font-weight:700;color:#17151F;margin-bottom:6px">What does Delegate mean if I work alone?</h3>
+    <p style="font-size:.85rem;color:#34322D;line-height:1.65;margin:0">Delegating isn't only handing work to a colleague. For solo workers it means automate it, outsource it, or ask for help — anything that gets an urgent-but-not-important task off your plate without your direct effort.</p>
+  </div>
+  <div style="background:#fff;border:1px solid rgba(118,87,246,0.1);border-radius:14px;padding:18px 22px;margin-bottom:12px">
+    <h3 style="font-size:.9rem;font-weight:700;color:#17151F;margin-bottom:6px">Is my data saved, and do I need an account?</h3>
+    <p style="font-size:.85rem;color:#34322D;line-height:1.65;margin:0">No account is needed. Your tasks are saved in your browser's local storage, so they persist between visits on the same device. Nothing is sent to a server.</p>
+  </div>
+  <div style="background:#fff;border:1px solid rgba(118,87,246,0.1);border-radius:14px;padding:18px 22px;margin-bottom:12px">
+    <h3 style="font-size:.9rem;font-weight:700;color:#17151F;margin-bottom:6px">How does the Eisenhower Matrix help with ADHD and overwhelm?</h3>
+    <p style="font-size:.85rem;color:#34322D;line-height:1.65;margin:0">When everything feels urgent, ADHD brains freeze. The matrix forces a quick decision — urgent versus not, important versus not — which reduces decision fatigue and turns an overwhelming list into four small, manageable piles you can act on one quadrant at a time.</p>
+  </div>
+</section>
+
+<div style="text-align:left;max-width:720px;margin:0 auto;padding:0 24px 8px">
+  <h2 style="font-size:.85rem;font-weight:700;color:#17151F;margin-bottom:10px;font-family:'DM Sans',sans-serif">🧰 Related Free Tools</h2>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:6px">
+    <a href="/tools/decision-matrix/" style="background:#FFFFFF;border:1px solid rgba(0,0,0,0.06);border-radius:10px;padding:10px 12px;text-decoration:none;color:#34322D;font-size:.75rem;transition:all .15s;display:block" onmouseover="this.style.borderColor='#7657F6';this.style.boxShadow='0 2px 12px rgba(118,87,246,0.08)'" onmouseout="this.style.borderColor='rgba(0,0,0,0.06)';this.style.boxShadow='none'"><strong style="color:#17151F;font-size:.78rem">📊 Decision Matrix</strong><br><span style="font-size:.65rem;color:#858481">Score options objectively</span></a>
+    <a href="/tools/task-breakdown/" style="background:#FFFFFF;border:1px solid rgba(0,0,0,0.06);border-radius:10px;padding:10px 12px;text-decoration:none;color:#34322D;font-size:.75rem;transition:all .15s;display:block" onmouseover="this.style.borderColor='#7657F6';this.style.boxShadow='0 2px 12px rgba(118,87,246,0.08)'" onmouseout="this.style.borderColor='rgba(0,0,0,0.06)';this.style.boxShadow='none'"><strong style="color:#17151F;font-size:.78rem">✂️ Task Breakdown</strong><br><span style="font-size:.65rem;color:#858481">Break big tasks down</span></a>
+    <a href="/tools/weekly-planner/" style="background:#FFFFFF;border:1px solid rgba(0,0,0,0.06);border-radius:10px;padding:10px 12px;text-decoration:none;color:#34322D;font-size:.75rem;transition:all .15s;display:block" onmouseover="this.style.borderColor='#7657F6';this.style.boxShadow='0 2px 12px rgba(118,87,246,0.08)'" onmouseout="this.style.borderColor='rgba(0,0,0,0.06)';this.style.boxShadow='none'"><strong style="color:#17151F;font-size:.78rem">📅 Weekly Planner</strong><br><span style="font-size:.65rem;color:#858481">Plan the week ahead</span></a>
+  </div>
+  <p style="font-size:.65rem;color:#858481;margin-top:8px">📖 Also read: <a href="/articles/decision-fatigue.html" style="color:#7657F6;font-weight:500">Decision Fatigue: Why Your Brain Gets Tired of Choosing</a></p>
+</div>
+
+<footer>
+ <p style="font-weight:600;color:#17151F">Atomic Productivity</p>
+ <div class="links">
+  <a href="/tools/">All Tools</a>
+  <a href="/#pro">Pro</a>
+  <a href="/#bundle">Bundle</a>
+ </div>
+ <p style="margin-top:8px">Free tools for sharper focus. No signup required.</p>
+</footer>
+
+<script>
+const STORAGE_KEY = 'eisenhower-matrix-tasks';
+const QUADRANTS = ['do-first','schedule','delegate','eliminate'];
+let tasks = {};
+
+function loadTasks(){
+ const raw = localStorage.getItem(STORAGE_KEY);
+ if(raw){
+  try{tasks=JSON.parse(raw)}catch(e){tasks={}}
+ }
+ if(!tasks['do-first']) tasks['do-first']=[];
+ if(!tasks['schedule']) tasks['schedule']=[];
+ if(!tasks['delegate']) tasks['delegate']=[];
+ if(!tasks['eliminate']) tasks['eliminate']=[];
+}
+function saveTasks(){localStorage.setItem(STORAGE_KEY,JSON.stringify(tasks))}
+
+function renderAll(){
+ QUADRANTS.forEach(q=>renderQuadrant(q));
+ updateCounts();
+}
+
+function renderQuadrant(q){
+ const container = document.getElementById('tasks-'+q);
+ const items = tasks[q]||[];
+ if(items.length===0){
+  container.innerHTML = '<div class="q-empty">Drag tasks here</div>';
+  return;
+ }
+ container.innerHTML = items.map((t,i)=>`
+  <div class="task${t.done?' done-task':''}" draggable="true" data-id="${i}" data-from="${q}" ondragstart="drag(event)" ondragend="dragEnd(event)">
+   <div class="task-check${t.done?' done':''}" onclick="toggleDone('${q}',${i})"></div>
+   <span class="task-text">${esc(t.text)}</span>
+   <button class="task-delete" onclick="deleteTask('${q}',${i})" title="Delete">×</button>
+  </div>
+ `).join('');
+}
+
+function updateCounts(){
+ QUADRANTS.forEach(q=>{
+  const items = tasks[q]||[];
+  const active = items.filter(t=>!t.done).length;
+  const el = document.getElementById('count-'+q);
+  if(el) el.textContent = active;
+ });
+}
+
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+
+function addTask(){
+ const input = document.getElementById('taskInput');
+ const select = document.getElementById('quadrantSelect');
+ const text = input.value.trim();
+ if(!text) return;
+ const q = select.value;
+ if(!tasks[q]) tasks[q]=[];
+ tasks[q].push({text,done:false});
+ saveTasks();
+ renderAll();
+ input.value = '';
+ input.focus();
+}
+
+function toggleDone(q,i){
+ if(tasks[q] && tasks[q][i]){
+  tasks[q][i].done = !tasks[q][i].done;
+  saveTasks();
+  renderAll();
+ }
+}
+
+function deleteTask(q,i){
+ if(tasks[q] && tasks[q][i]){
+  tasks[q].splice(i,1);
+  saveTasks();
+  renderAll();
+ }
+}
+
+function clearDone(){
+ QUADRANTS.forEach(q=>{
+  if(tasks[q]) tasks[q] = tasks[q].filter(t=>!t.done);
+ });
+ saveTasks();
+ renderAll();
+}
+
+function resetAll(){
+ if(!confirm('Delete all tasks from every quadrant? This cannot be undone.')) return;
+ tasks = {};
+ QUADRANTS.forEach(q=>{tasks[q]=[]});
+ saveTasks();
+ renderAll();
+}
+
+/* DRAG AND DROP */
+let dragData = null;
+
+function drag(e){
+ dragData = {id:parseInt(e.target.dataset.id),from:e.target.dataset.from};
+ e.target.classList.add('dragging');
+ e.dataTransfer.effectAllowed = 'move';
+ e.dataTransfer.setData('text/plain','');
+}
+
+function dragEnd(e){
+ e.target.classList.remove('dragging');
+ dragData = null;
+ document.querySelectorAll('.quadrant').forEach(q=>q.classList.remove('drag-over'));
+}
+
+function allowDrop(e){e.preventDefault();e.currentTarget.classList.add('drag-over')}
+function leaveDrop(e){e.currentTarget.classList.remove('drag-over')}
+
+function drop(e){
+ e.preventDefault();
+ e.currentTarget.classList.remove('drag-over');
+ if(!dragData) return;
+ const to = e.currentTarget.dataset.quadrant;
+ const {id,from} = dragData;
+ if(from===to) return;
+ if(tasks[from] && tasks[from][id] !== undefined){
+  const [moved] = tasks[from].splice(id,1);
+  if(!tasks[to]) tasks[to]=[];
+  tasks[to].push(moved);
+  saveTasks();
+  renderAll();
+ }
+ dragData = null;
+}
+
+/* KEYBOARD */
+document.getElementById('taskInput').addEventListener('keydown',function(e){
+ if(e.key==='Enter') addTask();
+});
+
+loadTasks();
+renderAll();
+</script>
+<script src="/pro-promo.js" defer></script>
+<script src="/assets/ap-funnel.js"></script>
+</body>
+</html>
